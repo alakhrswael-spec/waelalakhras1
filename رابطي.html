@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focus & Frame | مصور فوتوغرافي وصانع أفلام</title>
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Fonts: Bebas Neue for cinematic English display, IBM Plex Sans Arabic for Arabic, Inter for English body -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#121212',
+          ink2: '#181818',
+          ink3: '#1e1e1e',
+          gold: '#e0a458',
+          goldDim: '#8a6636',
+          cine: '#3f7ea6',
+          cineDim: '#2a5570',
+          bone: '#ece7dd',
+          bone2: '#b8b3a8',
+        },
+        fontFamily: {
+          display: ['"Bebas Neue"', 'sans-serif'],
+          arabic: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+          body: ['"Inter"', '"IBM Plex Sans Arabic"', 'sans-serif'],
+        },
+      }
+    }
+  }
+</script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: #121212;
+    color: #ece7dd;
+  }
+  /* film grain texture overlay */
+  .grain {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .aperture-ring {
+    border: 1px solid rgba(224,164,88,0.35);
+  }
+  .glow-gold { box-shadow: 0 0 40px -10px rgba(224,164,88,0.35); }
+  .glow-cine { box-shadow: 0 0 40px -10px rgba(63,126,166,0.35); }
+
+  .letter-spacey { letter-spacing: 0.22em; }
+
+  /* Reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* Tab underline slide */
+  .tab-btn { position: relative; }
+  .tab-btn::after {
+    content: '';
+    position: absolute;
+    right: 0; bottom: -2px;
+    height: 2px; width: 0%;
+    background: linear-gradient(90deg, #e0a458, #3f7ea6);
+    transition: width 0.35s ease;
+  }
+  .tab-btn.active::after { width: 100%; }
+
+  /* Before/After slider */
+  .ba-wrap { position: relative; overflow: hidden; cursor: ew-resize; touch-action: none; }
+  .ba-wrap > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ba-after { position: absolute; top: 0; left: 0; right: auto; bottom: 0; overflow: hidden; }
+  .ba-after img { position: absolute; top: 0; left: 0; height: 100%; max-width: none; object-fit: cover; }
+  .ba-handle {
+    position: absolute; top: 0; bottom: 0; left: 0;
+    width: 2px; background: #e0a458;
+    box-shadow: 0 0 12px rgba(224,164,88,0.7);
+  }
+  .ba-handle-grip {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 44px; height: 44px; border-radius: 9999px;
+    background: #121212; border: 1px solid #e0a458;
+    display: flex; align-items: center; justify-content: center;
+    color: #e0a458;
+  }
+
+  ::selection { background: #e0a458; color: #121212; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { transition: none; opacity: 1; transform: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #121212; }
+  ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
+</style>
+</head>
+
+<body class="font-arabic antialiased overflow-x-hidden">
+
+<div class="grain"></div>
+
+<!-- ============ NAVBAR ============ -->
+<header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-ink/70 border-b border-white/5">
+  <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="#hero" class="font-display text-2xl tracking-widest text-bone">
+      FOCUS <span class="text-gold">&</span> FRAME
+    </a>
+    <nav class="hidden md:flex items-center gap-8 text-sm text-bone2">
+      <a href="#about" class="hover:text-gold transition-colors">نبذة عني</a>
+      <a href="#gallery" class="hover:text-gold transition-colors">الأعمال</a>
+      <a href="#connect" class="hover:text-gold transition-colors">تواصل معي</a>
+    </nav>
+    <a href="#connect" class="hidden md:inline-block text-xs letter-spacey border border-gold/60 text-gold px-4 py-2 rounded-full hover:bg-gold hover:text-ink transition-colors">
+      ابدأ مشروعك
+    </a>
+    <!-- mobile menu button -->
+    <button id="menuBtn" class="md:hidden text-bone" aria-label="فتح القائمة">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+  </div>
+  <!-- mobile menu -->
+  <div id="mobileMenu" class="md:hidden hidden flex-col gap-1 px-6 pb-5 text-bone2 border-t border-white/5">
+    <a href="#about" class="py-3">نبذة عني</a>
+    <a href="#gallery" class="py-3">الأعمال</a>
+    <a href="#connect" class="py-3 text-gold">تواصل معي</a>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+
+  <!-- خلفية فيديو Loop صامت — ضع رابط الفيديو هنا -->
+  <video
+    class="absolute inset-0 w-full h-full object-cover opacity-40"
+    autoplay muted loop playsinline
+    poster="PLACEHOLDER_HERO_POSTER_IMAGE.jpg">
+    <!-- ضع مسار فيديو العرض السريع (Showreel) هنا -->
+    <source src="PLACEHOLDER_HERO_SHOWREEL.mp4" type="video/mp4">
+  </video>
+
+  <div class="absolute inset-0 bg-gradient-to-b from-ink/40 via-ink/70 to-ink"></div>
+  <div class="absolute inset-0 bg-gradient-to-l from-cine/10 via-transparent to-gold/10"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-6 text-center reveal in">
+    <p class="letter-spacey text-gold/90 text-xs md:text-sm mb-5">مصور فوتوغرافي · صانع أفلام · محرر ألوان</p>
+    <h1 class="font-display text-5xl sm:text-6xl md:text-8xl leading-[0.95] text-bone">
+      CAPTURING STORIES<br><span class="text-transparent bg-clip-text bg-gradient-to-l from-gold to-cine">FRAME BY FRAME</span>
+    </h1>
+    <p class="mt-6 text-bone2 font-body text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+      وائل الأخرس — أروي القصص بالضوء واللون، من اللقطة الأولى وحتى آخر لمسة مونتاج.
+    </p>
+    <div class="mt-10 flex items-center justify-center gap-4">
+      <a href="#gallery" class="px-7 py-3 rounded-full bg-gold text-ink font-medium text-sm hover:brightness-110 transition glow-gold">
+        شاهد أعمالي
+      </a>
+      <a href="#connect" class="px-7 py-3 rounded-full border border-bone2/40 text-bone text-sm hover:border-gold hover:text-gold transition">
+        تواصل معي
+      </a>
+    </div>
+  </div>
+
+  <!-- aperture scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-bone2/70">
+    <div class="w-9 h-9 rounded-full aperture-ring flex items-center justify-center">
+      <div class="w-1.5 h-1.5 rounded-full bg-gold animate-bounce"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about" class="relative py-28 md:py-36 px-6">
+  <div class="max-w-4xl mx-auto text-center reveal">
+    <span class="letter-spacey text-xs text-cine">— نبذة عني —</span>
+    <h2 class="font-display text-3xl md:text-5xl text-bone mt-4 mb-8 leading-tight">
+      كل لحظة تستحق أن تُروى بصورة
+    </h2>
+    <p class="font-body text-bone2 text-lg leading-loose max-w-2xl mx-auto">
+      <!-- اكتب نبذتك التعريفية هنا (سطرين إلى ثلاثة) -->
+      أؤمن أن اللحظة العابرة يمكن أن تتحول إلى قصة تُروى للأبد. منذ أكثر من
+      <span class="text-gold">[عدد]</span> سنوات، أعمل بين عدسة الكاميرا وطاولة المونتاج،
+      أجمع بين دقة التصوير الفوتوغرافي وسرد الفيديو السينمائي وفن تصحيح الألوان،
+      لأقدّم لعملائي هوية بصرية لا تُنسى.
+    </p>
+
+    <div class="mt-14 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-2xl mx-auto">
+      <div class="reveal">
+        <p class="font-display text-4xl text-gold">+000</p>
+        <p class="text-xs text-bone2 mt-1">مشروع منجز</p>
+      </div>
+      <div class="reveal">
+        <p class="font-display text-4xl text-cine">+00</p>
+        <p class="text-xs text-bone2 mt-1">سنوات خبرة</p>
+      </div>
+      <div class="reveal">
+        <p class="font-display text-4xl text-gold">+00</p>
+        <p class="text-xs text-bone2 mt-1">عميل راضٍ</p>
+      </div>
+      <div class="reveal">
+        <p class="font-display text-4xl text-cine">4K</p>
+        <p class="text-xs text-bone2 mt-1">جودة تسليم</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section id="gallery" class="relative py-24 md:py-32 px-6 bg-ink2/60">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-14 reveal">
+      <span class="letter-spacey text-xs text-gold">— معرض الأعمال —</span>
+      <h2 class="font-display text-3xl md:text-5xl text-bone mt-4">THE GALLERY</h2>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex flex-wrap justify-center gap-8 md:gap-12 mb-12 border-b border-white/10 pb-4">
+      <button data-tab="photo" class="tab-btn active text-bone font-medium text-sm md:text-base pb-1">التصوير الفوتوغرافي</button>
+      <button data-tab="video" class="tab-btn text-bone2 font-medium text-sm md:text-base pb-1">صناعة الفيديو والمونتاج</button>
+      <button data-tab="color" class="tab-btn text-bone2 font-medium text-sm md:text-base pb-1">تعديل الألوان</button>
+    </div>
+
+    <!-- Panel: Photography -->
+    <div id="panel-photo" class="tab-panel grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
+      <!-- ضع صورك هنا: كرر هذا العنصر لكل صورة -->
+      <div class="group relative aspect-[3/4] rounded-xl overflow-hidden bg-ink3 aperture-ring reveal">
+        <img src="PLACEHOLDER_PHOTO_1.jpg" alt="بورتريه" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-4">
+          <span class="text-xs text-bone letter-spacey">بورتريه</span>
+        </div>
+      </div>
+      <div class="group relative aspect-[3/4] rounded-xl overflow-hidden bg-ink3 aperture-ring reveal">
+        <img src="PLACEHOLDER_PHOTO_2.jpg" alt="تصوير منتجات" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-4">
+          <span class="text-xs text-bone letter-spacey">منتجات</span>
+        </div>
+      </div>
+      <div class="group relative aspect-[3/4] rounded-xl overflow-hidden bg-ink3 aperture-ring reveal">
+        <img src="PLACEHOLDER_PHOTO_3.jpg" alt="تصوير تجاري" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-4">
+          <span class="text-xs text-bone letter-spacey">تجاري</span>
+        </div>
+      </div>
+      <div class="group relative aspect-[3/4] rounded-xl overflow-hidden bg-ink3 aperture-ring reveal">
+        <img src="PLACEHOLDER_PHOTO_4.jpg" alt="بورتريه" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-4">
+          <span class="text-xs text-bone letter-spacey">بورتريه</span>
+        </div>
+      </div>
+      <div class="group relative aspect-[3/4] rounded-xl overflow-hidden bg-ink3 aperture-ring reveal">
+        <img src="PLACEHOLDER_PHOTO_5.jpg" alt="تصوير منتجات" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-4">
+          <span class="text-xs text-bone letter-spacey">منتجات</span>
+        </div>
+      </div>
+      <div class="group relative aspect-[3/4] rounded-xl overflow-hidden bg-ink3 aperture-ring reveal">
+        <img src="PLACEHOLDER_PHOTO_6.jpg" alt="تصوير تجاري" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-4">
+          <span class="text-xs text-bone letter-spacey">تجاري</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel: Video -->
+    <div id="panel-video" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- ضع رابط فيديو أو غلاف الفيديو هنا: كرر لكل مشروع -->
+      <div class="relative aspect-video rounded-xl overflow-hidden bg-ink3 aperture-ring reveal group">
+        <video class="w-full h-full object-cover" controls poster="PLACEHOLDER_VIDEO_COVER_1.jpg">
+          <source src="PLACEHOLDER_VIDEO_1.mp4" type="video/mp4">
+        </video>
+        <div class="absolute top-3 right-3 text-[11px] text-bone bg-ink/70 px-3 py-1 rounded-full letter-spacey">إعلان تجاري</div>
+      </div>
+      <div class="relative aspect-video rounded-xl overflow-hidden bg-ink3 aperture-ring reveal group">
+        <video class="w-full h-full object-cover" controls poster="PLACEHOLDER_VIDEO_COVER_2.jpg">
+          <source src="PLACEHOLDER_VIDEO_2.mp4" type="video/mp4">
+        </video>
+        <div class="absolute top-3 right-3 text-[11px] text-bone bg-ink/70 px-3 py-1 rounded-full letter-spacey">فيلم قصير</div>
+      </div>
+      <div class="relative aspect-video rounded-xl overflow-hidden bg-ink3 aperture-ring reveal group">
+        <video class="w-full h-full object-cover" controls poster="PLACEHOLDER_VIDEO_COVER_3.jpg">
+          <source src="PLACEHOLDER_VIDEO_3.mp4" type="video/mp4">
+        </video>
+        <div class="absolute top-3 right-3 text-[11px] text-bone bg-ink/70 px-3 py-1 rounded-full letter-spacey">مقطع سينمائي</div>
+      </div>
+      <div class="relative aspect-video rounded-xl overflow-hidden bg-ink3 aperture-ring reveal group">
+        <video class="w-full h-full object-cover" controls poster="PLACEHOLDER_VIDEO_COVER_4.jpg">
+          <source src="PLACEHOLDER_VIDEO_4.mp4" type="video/mp4">
+        </video>
+        <div class="absolute top-3 right-3 text-[11px] text-bone bg-ink/70 px-3 py-1 rounded-full letter-spacey">فعالية</div>
+      </div>
+    </div>
+
+    <!-- Panel: Color Grading (Before/After) -->
+    <div id="panel-color" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- ضع صور قبل/بعد هنا: كرر هذا العنصر لكل نموذج تدريج ألوان -->
+      <div class="ba-wrap aspect-video rounded-xl aperture-ring reveal" data-ba="1">
+        <img src="PLACEHOLDER_BEFORE_1.jpg" alt="قبل">
+        <div class="ba-after" style="width:50%">
+          <img src="PLACEHOLDER_AFTER_1.jpg" alt="بعد">
+        </div>
+        <div class="ba-handle" style="left:50%">
+          <div class="ba-handle-grip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6L2 12l6 6M16 6l6 6-6 6"/></svg>
+          </div>
+        </div>
+        <span class="absolute top-3 left-3 text-[10px] letter-spacey bg-ink/70 text-bone2 px-2 py-1 rounded z-10">BEFORE</span>
+        <span class="absolute top-3 right-3 text-[10px] letter-spacey bg-ink/70 text-gold px-2 py-1 rounded z-10">AFTER</span>
+      </div>
+      <div class="ba-wrap aspect-video rounded-xl aperture-ring reveal" data-ba="2">
+        <img src="PLACEHOLDER_BEFORE_2.jpg" alt="قبل">
+        <div class="ba-after" style="width:50%">
+          <img src="PLACEHOLDER_AFTER_2.jpg" alt="بعد">
+        </div>
+        <div class="ba-handle" style="left:50%">
+          <div class="ba-handle-grip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6L2 12l6 6M16 6l6 6-6 6"/></svg>
+          </div>
+        </div>
+        <span class="absolute top-3 left-3 text-[10px] letter-spacey bg-ink/70 text-bone2 px-2 py-1 rounded z-10">BEFORE</span>
+        <span class="absolute top-3 right-3 text-[10px] letter-spacey bg-ink/70 text-gold px-2 py-1 rounded z-10">AFTER</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONNECT ============ -->
+<section id="connect" class="relative py-28 md:py-36 px-6">
+  <div class="max-w-3xl mx-auto text-center reveal">
+    <span class="letter-spacey text-xs text-cine">— تواصل معي —</span>
+    <h2 class="font-display text-3xl md:text-5xl text-bone mt-4 mb-4">لنصنع قصتك المرئية القادمة</h2>
+    <p class="text-bone2 font-body mb-12">متاح لمشاريع التصوير والمونتاج وتصحيح الألوان</p>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <!-- ضع روابط حساباتك هنا -->
+      <a href="https://www.instagram.com/wael.alakhras1?igsh=MXN0NTZudzR3MHQwbQ%3D%3D&utm_source=qr" target="_blank" rel="noopener" class="flex flex-col items-center gap-3 py-6 rounded-xl border border-white/10 hover:border-gold hover:glow-gold transition-all">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-bone"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+        <span class="text-xs text-bone2">Instagram</span>
+      </a>
+      <a href="https://www.facebook.com/share/1EhHENP5z6/?mibextid=wwXIfr" target="_blank" rel="noopener" class="flex flex-col items-center gap-3 py-6 rounded-xl border border-white/10 hover:border-gold hover:glow-gold transition-all">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-bone"><path d="M15 8h2V5h-2c-1.7 0-3 1.3-3 3v2H9v3h3v6h3v-6h2.5l.5-3H15V8.5c0-.3.2-.5.5-.5z"/></svg>
+        <span class="text-xs text-bone2">Facebook</span>
+      </a>
+      <!-- ضع روابط يوتيوب/بيهانس هنا لاحقًا إذا توفرت -->
+      <a href="https://youtube.com/@PLACEHOLDER" target="_blank" rel="noopener" class="flex flex-col items-center gap-3 py-6 rounded-xl border border-white/10 hover:border-cine hover:glow-cine transition-all">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-bone"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg>
+        <span class="text-xs text-bone2">YouTube</span>
+      </a>
+      <a href="https://wa.me/972599996183" target="_blank" rel="noopener" class="flex flex-col items-center gap-3 py-6 rounded-xl border border-white/10 hover:border-cine hover:glow-cine transition-all">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-bone"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        <span class="text-xs text-bone2">WhatsApp</span>
+      </a>
+    </div>
+
+    <a href="mailto:Wael.alakhras1@gmail.com" class="inline-block mt-10 text-sm text-gold border-b border-gold/40 pb-1 hover:border-gold transition">
+      Wael.alakhras1@gmail.com
+    </a>
+  </div>
+</section>
+
+<footer class="py-8 text-center text-xs text-bone2/60 border-t border-white/5">
+  <p>© <span id="year"></span> Focus & Frame — وائل الأخرس — جميع الحقوق محفوظة</p>
+</footer>
+
+<script>
+  // Mobile menu toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', () => {
+    mobileMenu.classList.toggle('hidden');
+    mobileMenu.classList.toggle('flex');
+  });
+  document.querySelectorAll('#mobileMenu a').forEach(a => {
+    a.addEventListener('click', () => {
+      mobileMenu.classList.add('hidden');
+      mobileMenu.classList.remove('flex');
+    });
+  });
+
+  // Year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Gallery tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = { photo: document.getElementById('panel-photo'), video: document.getElementById('panel-video'), color: document.getElementById('panel-color') };
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => { b.classList.remove('active'); b.classList.remove('text-bone'); b.classList.add('text-bone2'); });
+      btn.classList.add('active'); btn.classList.remove('text-bone2'); btn.classList.add('text-bone');
+      Object.values(panels).forEach(p => p.classList.add('hidden'));
+      panels[btn.dataset.tab].classList.remove('hidden');
+      panels[btn.dataset.tab].querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+    });
+  });
+
+  // Before/After sliders
+  document.querySelectorAll('.ba-wrap').forEach(wrap => {
+    const after = wrap.querySelector('.ba-after');
+    const afterImg = after.querySelector('img');
+    const handle = wrap.querySelector('.ba-handle');
+    let dragging = false;
+
+    const syncImgWidth = () => {
+      // الصورة الثانية يجب أن تحافظ على عرض الحاوية الكامل حتى لا تتشوه عند القص
+      afterImg.style.width = wrap.getBoundingClientRect().width + 'px';
+    };
+    syncImgWidth();
+    window.addEventListener('resize', syncImgWidth);
+
+    const setPos = (clientX) => {
+      const rect = wrap.getBoundingClientRect();
+      let pct = ((clientX - rect.left) / rect.width) * 100;
+      pct = Math.max(0, Math.min(100, pct));
+      after.style.width = pct + '%';
+      handle.style.left = pct + '%';
+    };
+
+    wrap.addEventListener('pointerdown', (e) => { dragging = true; setPos(e.clientX); });
+    window.addEventListener('pointermove', (e) => { if (dragging) setPos(e.clientX); });
+    window.addEventListener('pointerup', () => dragging = false);
+  });
+</script>
+
+</body>
+</html>
